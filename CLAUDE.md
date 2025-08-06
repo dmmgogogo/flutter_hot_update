@@ -95,3 +95,34 @@ python3 start_server.py        # Start mock hot update server on port 8000
 - **v1.1.0**: 橙色主题，重大更新 (强制更新)
 
 每个版本都会动态改变应用的颜色主题、欢迎消息和功能列表，无需重新编译应用。
+
+## Shorebird 代码热更新
+
+项目同时集成了 Shorebird 代码热更新功能，实现真正的代码级热更新：
+
+### Shorebird 相关文件
+- `shorebird.yaml`: Shorebird 配置文件
+- `lib/shorebird_patches.dart`: 热更新补丁示例代码
+- `SHOREBIRD_GUIDE.md`: 详细的 Shorebird 使用指南
+
+### Shorebird 命令
+```bash
+shorebird login                # 登录 Shorebird 账户
+shorebird init                 # 初始化项目
+shorebird apps create android  # 创建 Android 应用
+shorebird release android      # 发布初始版本
+shorebird patch android        # 发布热更新补丁
+```
+
+### 热更新演示功能
+- **动态消息更新**: `_getWelcomeMessage()` 方法可热更新
+- **颜色主题切换**: `_getDynamicColor()` 方法支持动态修改
+- **新功能开关**: `_toggleNewFeature()` 可通过热更新启用
+- **功能列表更新**: `_dynamicFeatures` 支持动态添加项目
+
+### 使用流程
+1. 注册 Shorebird 账户: https://console.shorebird.dev
+2. 登录并初始化项目
+3. 发布应用的初始版本
+4. 修改代码中的可热更新部分
+5. 发布补丁进行热更新测试

@@ -35,6 +35,13 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
   int _testCounter = 0;
   Map<String, dynamic> _uiConfig = {};
   List<Map<String, dynamic>> _availableUpdates = [];
+  List<Map<String, dynamic>> _banners = [];
+  final Set<String> _closedBanners = <String>{};
+  
+  // Shorebird 热更新相关状态
+  String _shorebirdMessage = "Shorebird代码热更新演示";
+  bool _showNewFeature = false;
+  final List<String> _dynamicFeatures = ["原始功能1", "原始功能2"];
 
   @override
   void initState() {
@@ -46,10 +53,12 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
     final version = await HotUpdateManager.getCurrentVersion();
     final bundle = await HotUpdateManager.getCurrentBundle();
     final uiConfig = HotUpdateManager.getUIConfig(bundle);
+    final banners = HotUpdateManager.getBanners(bundle);
 
     setState(() {
       _currentVersion = version;
       _uiConfig = uiConfig;
+      _banners = banners;
     });
   }
 
@@ -100,6 +109,7 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
         _statusMessage = "更新成功！应用已重新配置";
         _isUpdating = false;
         _availableUpdates = [];
+        _closedBanners.clear(); // 清空已关闭banner列表，让新版本的banner能够显示
       });
     } else {
       setState(() {
@@ -115,6 +125,41 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
     });
   }
 
+  // 这些方法可以通过 Shorebird 热更新修改
+  void _toggleNewFeature() {
+    setState(() {
+      _showNewFeature = !_showNewFeature;
+      if (_showNewFeature) {
+        _shorebirdMessage = "🚀 新功能已激活！这是通过Shorebird热更新实现的";
+      } else {
+        _shorebirdMessage = "Shorebird代码热更新演示";
+      }
+    });
+  }
+
+  void _addDynamicFeature() {
+    setState(() {
+      _dynamicFeatures.add("热更新功能 ${_dynamicFeatures.length + 1}");
+      _shorebirdMessage = "通过Shorebird添加了新功能！";
+    });
+  }
+
+  String _getWelcomeMessage() {
+    // 这个方法的返回值可以通过热更新修改
+    return "欢迎体验Shorebird热代码更新！";
+  }
+
+  Color _getDynamicColor() {
+    // 这个方法可以通过热更新修改颜色逻辑
+    return _showNewFeature ? Colors.green : Colors.blue;
+  }
+
+  void _closeBanner(String bannerId) {
+    setState(() {
+      _closedBanners.add(bannerId);
+    });
+  }
+
   Color _getColorFromString(String colorString) {
     switch (colorString) {
       case 'Colors.green':
@@ -125,9 +170,97 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
         return Colors.orange;
       case 'Colors.red':
         return Colors.red;
+      case 'Colors.amber':
+        return Colors.amber;
+      case 'Colors.teal':
+        return Colors.teal;
       default:
         return Colors.blue;
     }
+  }
+
+  IconData _getIconFromString(String iconString) {
+    switch (iconString) {
+      case 'Icons.local_offer':
+        return Icons.local_offer;
+      case 'Icons.info_outline':
+        return Icons.info_outline;
+      case 'Icons.announcement':
+        return Icons.announcement;
+      case 'Icons.warning':
+        return Icons.warning;
+      case 'Icons.new_releases':
+        return Icons.new_releases;
+      case 'Icons.campaign':
+        return Icons.campaign;
+      default:
+        return Icons.info;
+    }
+  }
+
+  Widget _buildBanner(Map<String, dynamic> banner) {
+    final bannerId = banner['id'] as String? ?? '';
+    final title = banner['title'] as String? ?? '';
+    final message = banner['message'] as String? ?? '';
+    final backgroundColor = _getColorFromString(banner['background_color'] as String? ?? 'Colors.blue');
+    final textColor = _getColorFromString(banner['text_color'] as String? ?? 'Colors.white');
+    final icon = _getIconFromString(banner['icon'] as String? ?? 'Icons.info');
+    final closable = banner['closable'] as bool? ?? false;
+    
+    // 如果banner已被关闭，不显示
+    if (_closedBanners.contains(bannerId)) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8.0),
+      child: Card(
+        color: backgroundColor,
+        elevation: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Row(
+            children: [
+              Icon(icon, color: textColor, size: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (title.isNotEmpty)
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: textColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    if (title.isNotEmpty && message.isNotEmpty)
+                      const SizedBox(height: 4),
+                    if (message.isNotEmpty)
+                      Text(
+                        message,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 14,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (closable)
+                IconButton(
+                  icon: Icon(Icons.close, color: textColor),
+                  onPressed: () => _closeBanner(bannerId),
+                  iconSize: 20,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -152,6 +285,11 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // 动态Banner区域
+              if (_banners.isNotEmpty) ...[
+                ..._banners.map((banner) => _buildBanner(banner)),
+                const SizedBox(height: 16),
+              ],
               Card(
                 elevation: enableAnimations ? 8 : 4,
                 child: Padding(
@@ -207,6 +345,113 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                                 ],
                               ),
                             )),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Shorebird 热更新演示区域
+              Card(
+                color: Colors.grey[50],
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.rocket_launch, color: _getDynamicColor()),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Shorebird 热代码更新',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: _getDynamicColor(),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _getWelcomeMessage(),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _shorebirdMessage,
+                        style: TextStyle(
+                          color: _getDynamicColor(),
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: _toggleNewFeature,
+                            icon: Icon(_showNewFeature ? Icons.visibility_off : Icons.visibility),
+                            label: Text(_showNewFeature ? '关闭新功能' : '开启新功能'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _getDynamicColor(),
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _addDynamicFeature,
+                            icon: const Icon(Icons.add_circle),
+                            label: const Text('添加功能'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: mainColor,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_showNewFeature) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.green.withOpacity(0.3)),
+                          ),
+                          child: Column(
+                            children: [
+                              const Text(
+                                '🆕 热更新新功能',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.green,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '这个区域是通过Shorebird热更新动态显示的！\n计数器值: $_testCounter',
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (_dynamicFeatures.length > 2) ...[
+                        const SizedBox(height: 16),
+                        const Text('动态添加的功能:', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        ..._dynamicFeatures.skip(2).map((feature) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.fiber_new, color: Colors.orange, size: 16),
+                              const SizedBox(width: 4),
+                              Text(feature, style: const TextStyle(color: Colors.orange)),
+                            ],
+                          ),
+                        )),
                       ],
                     ],
                   ),

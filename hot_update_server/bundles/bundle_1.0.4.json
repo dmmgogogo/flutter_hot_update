@@ -1,0 +1,49 @@
+{
+  "version": "1.0.4",
+  "bundle_id": "com.example.flutter_hot_update",
+  "checksum": "banner456ghi789",
+  "ui_updates": {
+    "title": "热更新测试 v1.0.4 - 多Banner演示",
+    "main_color": "Colors.purple",
+    "welcome_message": "多样化Banner展示，提升用户体验！",
+    "new_features": [
+      "新增警告类型Banner",
+      "支持新品发布Banner",
+      "优化Banner布局设计"
+    ],
+    "enable_animations": true,
+    "banners": [
+      {
+        "id": "warning_banner",
+        "type": "warning",
+        "title": "重要提醒",
+        "message": "检测到您的账户存在异常登录，请及时修改密码",
+        "background_color": "Colors.red",
+        "text_color": "Colors.white",
+        "icon": "Icons.warning",
+        "closable": true
+      },
+      {
+        "id": "new_feature_banner",
+        "type": "announcement",
+        "title": "新功能上线！",
+        "message": "全新的智能推荐功能现已上线，快来体验吧！",
+        "background_color": "Colors.green",
+        "text_color": "Colors.white",
+        "icon": "Icons.new_releases",
+        "closable": true
+      },
+      {
+        "id": "campaign_banner",
+        "type": "campaign",
+        "title": "春节活动",
+        "message": "春节期间参与活动赢取丰厚奖品，机不可失！",
+        "background_color": "Colors.orange",
+        "text_color": "Colors.white", 
+        "icon": "Icons.campaign",
+        "closable": false
+      }
+    ]
+  },
+  "timestamp": "2024-01-15T15:30:00Z"
+}

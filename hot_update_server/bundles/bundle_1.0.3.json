@@ -1,0 +1,39 @@
+{
+  "version": "1.0.3",
+  "bundle_id": "com.example.flutter_hot_update",
+  "checksum": "banner123def456",
+  "ui_updates": {
+    "title": "热更新测试 v1.0.3 - Banner版本",
+    "main_color": "Colors.teal",
+    "welcome_message": "欢迎体验动态Banner功能！",
+    "new_features": [
+      "新增动态Banner功能",
+      "支持多种Banner样式",
+      "可关闭的Banner提醒"
+    ],
+    "enable_animations": true,
+    "banners": [
+      {
+        "id": "promo_banner",
+        "type": "promotional",
+        "title": "限时优惠！",
+        "message": "新用户首次使用可享受7天免费试用，立即体验吧！",
+        "background_color": "Colors.amber",
+        "text_color": "Colors.black",
+        "icon": "Icons.local_offer",
+        "closable": true
+      },
+      {
+        "id": "info_banner",
+        "type": "information", 
+        "title": "系统维护通知",
+        "message": "系统将于今晚22:00-24:00进行维护升级，请提前保存数据",
+        "background_color": "Colors.blue",
+        "text_color": "Colors.white",
+        "icon": "Icons.info_outline",
+        "closable": true
+      }
+    ]
+  },
+  "timestamp": "2024-01-15T14:30:00Z"
+}

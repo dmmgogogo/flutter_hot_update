@@ -87,6 +87,7 @@ class HotUpdateManager {
         'dark_mode_support': false,
         'layout_style': 'default',
         'enable_animations': false,
+        'banners': <Map<String, dynamic>>[],
       };
     }
     
@@ -99,6 +100,16 @@ class HotUpdateManager {
       'dark_mode_support': uiUpdates['dark_mode_support'] ?? false,
       'layout_style': uiUpdates['layout_style'] ?? 'default',
       'enable_animations': uiUpdates['enable_animations'] ?? false,
+      'banners': uiUpdates['banners'] ?? <Map<String, dynamic>>[],
     };
+  }
+  
+  // 获取Banner配置
+  static List<Map<String, dynamic>> getBanners(Map<String, dynamic>? bundle) {
+    if (bundle == null) return [];
+    
+    final uiUpdates = bundle['ui_updates'] as Map<String, dynamic>? ?? {};
+    final banners = uiUpdates['banners'] as List? ?? [];
+    return banners.cast<Map<String, dynamic>>();
   }
 }
