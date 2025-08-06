@@ -1,0 +1,17 @@
+{
+  "version": "1.0.2",
+  "bundle_id": "com.example.flutter_hot_update",
+  "checksum": "def456ghi789",
+  "ui_updates": {
+    "title": "热更新测试 v1.0.2",
+    "main_color": "Colors.purple",
+    "welcome_message": "v1.0.2 新增深色模式支持！",
+    "new_features": [
+      "新增深色模式切换",
+      "改进了用户体验",
+      "新增了动画效果"
+    ],
+    "dark_mode_support": true
+  },
+  "timestamp": "2024-01-20T14:45:00Z"
+}

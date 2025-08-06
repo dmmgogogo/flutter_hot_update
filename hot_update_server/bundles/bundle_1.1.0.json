@@ -1,0 +1,19 @@
+{
+  "version": "1.1.0",
+  "bundle_id": "com.example.flutter_hot_update",
+  "checksum": "ghi789jkl012",
+  "ui_updates": {
+    "title": "热更新测试 v1.1.0 - 全新设计",
+    "main_color": "Colors.orange",
+    "welcome_message": "🎉 v1.1.0 重大更新：全新界面设计！",
+    "new_features": [
+      "全新的现代化界面设计",
+      "改进的交互体验",
+      "新增多种主题选项",
+      "性能优化提升50%"
+    ],
+    "layout_style": "modern",
+    "enable_animations": true
+  },
+  "timestamp": "2024-02-01T09:00:00Z"
+}

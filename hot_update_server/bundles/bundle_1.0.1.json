@@ -1,0 +1,15 @@
+{
+  "version": "1.0.1",
+  "bundle_id": "com.example.flutter_hot_update",
+  "checksum": "abc123def456",
+  "ui_updates": {
+    "title": "热更新测试 v1.0.1",
+    "main_color": "Colors.green",
+    "welcome_message": "欢迎使用热更新功能！这是v1.0.1版本",
+    "new_features": [
+      "修复了按钮样式问题",
+      "优化了加载动画"
+    ]
+  },
+  "timestamp": "2024-01-15T10:30:00Z"
+}
