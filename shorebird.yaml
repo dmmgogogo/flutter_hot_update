@@ -1,42 +1,14 @@
-# Shorebird 配置文件
-# 这个文件定义了 Shorebird 热更新的相关配置
+# This file is used to configure the Shorebird updater used by your app.
+# Learn more at https://docs.shorebird.dev
+# This file does not contain any sensitive information and should be checked into version control.
 
-# 应用ID（需要在 console.shorebird.dev 创建）
-# app_id: your-app-id-here
+# Your app_id is the unique identifier assigned to your app.
+# It is used to identify your app when requesting patches from Shorebird's servers.
+# It is not a secret and can be shared publicly.
+app_id: 5869d91c-0405-40c4-b09e-2795c8349304
 
-# 支持的平台
-platforms:
-  - android
-  - ios
-
-# 热更新策略
-auto_update:
-  # 是否自动检查更新
-  enabled: true
-  
-  # 检查更新的频率（秒）
-  check_interval: 300
-
-# 开发模式设置
-development:
-  # 是否在开发模式启用热更新
-  enabled: true
-  
-# 发布设置  
-release:
-  # 发布前是否运行测试
-  run_tests: true
-  
-  # 是否压缩代码
-  minify: true
-
-# 缓存设置
-cache:
-  # 最大缓存大小 (MB)
-  max_size: 100
-  
-# 元数据
-metadata:
-  name: "Flutter Hot Update Demo with Shorebird"
-  description: "演示Shorebird代码热更新功能"
-  version: "1.0.0"
+# auto_update controls if Shorebird should automatically update in the background on launch.
+# If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
+# https://pub.dev/packages/shorebird_code_push
+# Uncomment the following line to disable automatic updates.
+# auto_update: false

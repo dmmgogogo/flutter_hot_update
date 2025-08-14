@@ -4,12 +4,12 @@
 class ShorebirdPatches {
   // 版本 1.0.1 - 修改欢迎消息
   static String getWelcomeMessageV1() {
-    return "🎉 通过Shorebird热更新修改的欢迎消息！";
+    return "🚀 热更新成功！这条消息已经通过Shorebird patch更新了！";
   }
   
   // 版本 1.0.2 - 添加新的颜色逻辑
   static String getColorSchemeV2() {
-    return "purple"; // 从蓝色改为紫色
+    return "orange"; // 热更新：紫色改为橙色
   }
   
   // 版本 1.0.3 - 添加新功能
@@ -26,8 +26,8 @@ class ShorebirdPatches {
   // 版本 1.0.4 - 修改业务逻辑
   static int calculateCounterV4(int currentValue) {
     // 原逻辑: +1
-    // 新逻辑: +2 (通过热更新修改)
-    return currentValue + 2;
+    // 热更新逻辑: +5 (更大的增量)
+    return currentValue + 5;
   }
   
   // 版本 1.0.5 - 添加动画效果配置

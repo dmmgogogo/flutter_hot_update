@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'hot_update_manager.dart';
+import 'shorebird_patches.dart';
+import 'shorebird_update_manager.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,7 +15,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: '热更新测试',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        // colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        // colorScheme:ColorScheme.fromSeed(seedColor: Color.fromARGB(255, 255, 0, 0)),
         useMaterial3: true,
       ),
       home: const HotUpdateTestPage(),
@@ -37,11 +40,16 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
   List<Map<String, dynamic>> _availableUpdates = [];
   List<Map<String, dynamic>> _banners = [];
   final Set<String> _closedBanners = <String>{};
-  
+
   // Shorebird 热更新相关状态
   String _shorebirdMessage = "Shorebird代码热更新演示";
   bool _showNewFeature = false;
   final List<String> _dynamicFeatures = ["原始功能1", "原始功能2"];
+  
+  // Shorebird 更新检查状态
+  bool _isCheckingShorebird = false;
+  String _shorebirdUpdateStatus = "点击检查Shorebird热更新";
+  Map<String, dynamic> _patchInfo = {};
 
   @override
   void initState() {
@@ -119,39 +127,65 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
     }
   }
 
-  void _incrementCounter() {
-    setState(() {
-      _testCounter++;
-    });
-  }
-
-  // 这些方法可以通过 Shorebird 热更新修改
-  void _toggleNewFeature() {
-    setState(() {
-      _showNewFeature = !_showNewFeature;
-      if (_showNewFeature) {
-        _shorebirdMessage = "🚀 新功能已激活！这是通过Shorebird热更新实现的";
-      } else {
-        _shorebirdMessage = "Shorebird代码热更新演示";
-      }
-    });
-  }
-
-  void _addDynamicFeature() {
-    setState(() {
-      _dynamicFeatures.add("热更新功能 ${_dynamicFeatures.length + 1}");
-      _shorebirdMessage = "通过Shorebird添加了新功能！";
-    });
-  }
-
   String _getWelcomeMessage() {
     // 这个方法的返回值可以通过热更新修改
-    return "欢迎体验Shorebird热代码更新！";
+    return ShorebirdPatches.getWelcomeMessageV1();
   }
 
   Color _getDynamicColor() {
     // 这个方法可以通过热更新修改颜色逻辑
-    return _showNewFeature ? Colors.green : Colors.blue;
+    if (_showNewFeature) {
+      // 使用Shorebird热更新的颜色配置
+      final colorString = ShorebirdPatches.getColorSchemeV2();
+      return _getColorFromString('Colors.$colorString');
+    }
+    return Colors.blue;
+  }
+  
+  /// 检查Shorebird热更新
+  Future<void> _checkShorebirdUpdate() async {
+    setState(() {
+      _isCheckingShorebird = true;
+      _shorebirdUpdateStatus = "正在检查热更新...";
+    });
+    
+    // 获取当前补丁信息
+    final patchInfo = await ShorebirdUpdateManager.getCurrentPatchInfo();
+    setState(() {
+      _patchInfo = patchInfo;
+    });
+    
+    // 执行一键检查并更新
+    final result = await ShorebirdUpdateManager.checkAndUpdate(
+      onProgress: (message) {
+        setState(() {
+          _shorebirdUpdateStatus = message;
+        });
+      },
+      onDownloadProgress: (progress) {
+        setState(() {
+          _shorebirdUpdateStatus = "下载进度: ${(progress * 100).toInt()}%";
+        });
+      },
+    );
+    
+    setState(() {
+      _isCheckingShorebird = false;
+      switch (result) {
+        case UpdateResult.noUpdate:
+          _shorebirdUpdateStatus = "✅ 已是最新版本 (补丁: ${_patchInfo['currentPatch']})";
+          break;
+        case UpdateResult.updateReady:
+          _shorebirdUpdateStatus = "🎉 更新已下载，请重启应用生效！";
+          break;
+        case UpdateResult.downloadFailed:
+          _shorebirdUpdateStatus = "❌ 下载失败，请检查网络连接";
+          break;
+        case UpdateResult.error:
+          _shorebirdUpdateStatus = "❌ 检查更新时发生错误";
+          break;
+      }
+    });
   }
 
   void _closeBanner(String bannerId) {
@@ -202,11 +236,13 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
     final bannerId = banner['id'] as String? ?? '';
     final title = banner['title'] as String? ?? '';
     final message = banner['message'] as String? ?? '';
-    final backgroundColor = _getColorFromString(banner['background_color'] as String? ?? 'Colors.blue');
-    final textColor = _getColorFromString(banner['text_color'] as String? ?? 'Colors.white');
+    final backgroundColor = _getColorFromString(
+        banner['background_color'] as String? ?? 'Colors.blue');
+    final textColor =
+        _getColorFromString(banner['text_color'] as String? ?? 'Colors.white');
     final icon = _getIconFromString(banner['icon'] as String? ?? 'Icons.info');
     final closable = banner['closable'] as bool? ?? false;
-    
+
     // 如果banner已被关闭，不显示
     if (_closedBanners.contains(bannerId)) {
       return const SizedBox.shrink();
@@ -364,10 +400,13 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                           const SizedBox(width: 8),
                           Text(
                             'Shorebird 热代码更新',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: _getDynamicColor(),
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: _getDynamicColor(),
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ],
                       ),
@@ -387,29 +426,6 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: _toggleNewFeature,
-                            icon: Icon(_showNewFeature ? Icons.visibility_off : Icons.visibility),
-                            label: Text(_showNewFeature ? '关闭新功能' : '开启新功能'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _getDynamicColor(),
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                          ElevatedButton.icon(
-                            onPressed: _addDynamicFeature,
-                            icon: const Icon(Icons.add_circle),
-                            label: const Text('添加功能'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: mainColor,
-                              foregroundColor: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
                       if (_showNewFeature) ...[
                         const SizedBox(height: 16),
                         Container(
@@ -417,7 +433,8 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                           decoration: BoxDecoration(
                             color: Colors.green.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.green.withOpacity(0.3)),
+                            border: Border.all(
+                                color: Colors.green.withOpacity(0.3)),
                           ),
                           child: Column(
                             children: [
@@ -439,19 +456,23 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                       ],
                       if (_dynamicFeatures.length > 2) ...[
                         const SizedBox(height: 16),
-                        const Text('动态添加的功能:', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text('动态添加的功能:',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
                         ..._dynamicFeatures.skip(2).map((feature) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.fiber_new, color: Colors.orange, size: 16),
-                              const SizedBox(width: 4),
-                              Text(feature, style: const TextStyle(color: Colors.orange)),
-                            ],
-                          ),
-                        )),
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.fiber_new,
+                                      color: Colors.orange, size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(feature,
+                                      style: const TextStyle(
+                                          color: Colors.orange)),
+                                ],
+                              ),
+                            )),
                       ],
                     ],
                   ),
@@ -487,6 +508,76 @@ class _HotUpdateTestPageState extends State<HotUpdateTestPage> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              // Shorebird 热更新检查按钮
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.cloud_download, 
+                            color: Colors.blue, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Shorebird 代码热更新',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue[800],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _shorebirdUpdateStatus,
+                      style: const TextStyle(fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _isCheckingShorebird ? null : _checkShorebirdUpdate,
+                            icon: _isCheckingShorebird 
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.system_update),
+                            label: Text(_isCheckingShorebird ? '检查中...' : '检查Shorebird更新'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_patchInfo.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        '当前补丁: ${_patchInfo['currentPatch']} | '
+                        '可用更新: ${_patchInfo['isUpdateAvailable'] ? "是" : "否"}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
               if (_availableUpdates.isNotEmpty) ...[
                 const SizedBox(height: 16),
